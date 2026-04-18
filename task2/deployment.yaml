@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insuretech-scaling-app
+  labels:
+    app: insuretech-scaling-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: insuretech-scaling-app
+  template:
+    metadata:
+      labels:
+        app: insuretech-scaling-app
+    spec:
+      containers:
+        - name: app
+          image: insuretech-scaling-app:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          resources:
+            requests:
+              memory: "24Mi"
+            limits:
+              memory: "30Mi"
