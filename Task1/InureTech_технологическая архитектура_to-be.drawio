@@ -1,0 +1,142 @@
+<mxfile host="65bd71144e">
+    <diagram id="to-be-arch" name="InureTech to-be">
+        <mxGraphModel dx="980" dy="387" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1800" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="bg_r1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;dashed=0;opacity=50;" parent="1" vertex="1">
+                    <mxGeometry x="30" y="220" width="980" height="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="bg_r2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;opacity=50;" parent="1" vertex="1">
+                    <mxGeometry x="1040" y="220" width="520" height="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="lbl_r1" value="Регион 1 (напр. Москва) — VPC, несколько AZ" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontSize=12" parent="1" vertex="1">
+                    <mxGeometry x="40" y="225" width="400" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="lbl_r2" value="Регион 2 (напр. СПб) — симметричная площадка" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontSize=12" parent="1" vertex="1">
+                    <mxGeometry x="1050" y="225" width="380" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="title" value="InsureTech — технологическая архитектура (to-be)&#10;Регионы РФ, 24/7, 99,9% доступность, RTO ≤ 45 мин, RPO ≤ 15 мин, равное время загрузки по географии" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="1500" height="45" as="geometry"/>
+                </mxCell>
+                <mxCell id="clients" value="Клиенты (B2C веб, B2B API)&#10;все часовые пояса РФ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11" parent="1" vertex="1">
+                    <mxGeometry x="40" y="80" width="200" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="cdn" value="CDN / Edge&#10;кэш статики, снижение задержки" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11" parent="1" vertex="1">
+                    <mxGeometry x="270" y="80" width="200" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="geo_lb" value="Глобальная балансировка&#10;(Geo DNS / L7 ALB с гео-правилами)&#10;&#10;Health: HTTPS /health на ingress; TCP:443; проверка регионального ALB; исключение нездоровой площадки" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;align=left;spacingLeft=4" parent="1" vertex="1">
+                    <mxGeometry x="500" y="70" width="340" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="failover" value="Фейловер клиент → приложение: переключение трафика на здоровый регион по health; RTO — runbook + promote replica / failover managed DB; RPO — WAL-архив в Object Storage + репликация (лаг контролируется &lt; 15 мин)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;align=left;spacingLeft=4" parent="1" vertex="1">
+                    <mxGeometry x="870" y="70" width="420" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="k8s_note" value="Kubernetes: отдельный кластер в каждом регионе (не stretch). Причина: независимый control plane, нет жёсткой зависимости от межрегиональной задержки etcd, проще обновления и изоляция отказов." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffff88;strokeColor=#d6b656;fontSize=9;align=left;spacingLeft=4" parent="1" vertex="1">
+                    <mxGeometry x="50" y="260" width="520" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_alb" value="Региональный ALB / Ingress&#10;Health: HTTP /ready, /live → сервисы" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10" parent="1" vertex="1">
+                    <mxGeometry x="600" y="255" width="260" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_k8s_box" value="Kubernetes (регион 1) — worker pools в нескольких AZ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=10;verticalAlign=top;align=left;spacingTop=4;spacingLeft=6" parent="1" vertex="1">
+                    <mxGeometry x="50" y="330" width="940" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_core" value="core-app&#10;Deployment + HPA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cce5ff;strokeColor=#36393d;fontSize=10" parent="1" vertex="1">
+                    <mxGeometry x="70" y="365" width="110" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_ci" value="client-info" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cce5ff;strokeColor=#36393d;fontSize=10" parent="1" vertex="1">
+                    <mxGeometry x="200" y="365" width="100" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_agg" value="ins-product-&#10;aggregator" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cce5ff;strokeColor=#36393d;fontSize=10" parent="1" vertex="1">
+                    <mxGeometry x="320" y="365" width="110" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_set" value="ins-comp-&#10;settlement" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cce5ff;strokeColor=#36393d;fontSize=10" parent="1" vertex="1">
+                    <mxGeometry x="450" y="365" width="110" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_web" value="Web" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cce5ff;strokeColor=#36393d;fontSize=10" parent="1" vertex="1">
+                    <mxGeometry x="580" y="365" width="80" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_obs" value="Мониторинг / алерты&#10;(Prometheus, логи)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6e6e6;strokeColor=#666666;fontSize=9" parent="1" vertex="1">
+                    <mxGeometry x="680" y="365" width="140" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_pg" value="Managed PostgreSQL / HA-кластер&#10;синхр. реплики в 2–3 AZ (Patroni / оператор — если self-managed)&#10;Health: pg_isready, lag, автo-failover в регионе" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;align=left;spacingLeft=2" parent="1" vertex="1">
+                    <mxGeometry x="70" y="570" width="360" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1_obj" value="Object Storage&#10;WAL-архив + снапшоты (PITR), политика под RPO ≤ 15 мин" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=9" parent="1" vertex="1">
+                    <mxGeometry x="460" y="465" width="300" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2_alb" value="Региональный ALB / Ingress&#10;Health: /ready, /live" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10" parent="1" vertex="1">
+                    <mxGeometry x="1060" y="260" width="220" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2_k8s_box" value="Kubernetes (регион 2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=10;verticalAlign=top;align=left;spacingTop=4;spacingLeft=6" parent="1" vertex="1">
+                    <mxGeometry x="1060" y="330" width="480" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2_apps" value="Те же микросервисы + web&#10;(симметричный деплой)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#cce5ff;strokeColor=#36393d;fontSize=10" parent="1" vertex="1">
+                    <mxGeometry x="1080" y="370" width="200" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2_pg" value="PostgreSQL&#10;read replica / standby&#10;(async из региона 1)&#10;Health: lag, pg_isready" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#f5f5f5;strokeColor=#666666;fontSize=9;align=left" parent="1" vertex="1">
+                    <mxGeometry x="1300" y="360" width="220" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2_obj" value="Object Storage региона 2 — гео-резерв копий" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=9" parent="1" vertex="1">
+                    <mxGeometry x="1080" y="470" width="420" height="45" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge_cdn" style="endArrow=classic;html=1;strokeWidth=1" parent="1" source="clients" target="cdn" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge_geo" style="endArrow=classic;html=1" parent="1" source="cdn" target="geo_lb" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge_fo" style="endArrow=open;dashed=1;html=1;fontSize=9" parent="1" source="geo_lb" target="failover" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge_g_r1" style="endArrow=classic;html=1" parent="1" source="geo_lb" target="r1_alb" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="670" y="210"/>
+                            <mxPoint x="730" y="210"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge_g_r2" style="endArrow=classic;html=1" parent="1" source="geo_lb" target="r2_alb" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="800" y="200"/>
+                            <mxPoint x="1170" y="200"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge_alb_k1" style="endArrow=classic;html=1" parent="1" source="r1_alb" target="r1_k8s_box" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge_alb_k2" style="endArrow=classic;html=1" parent="1" source="r2_alb" target="r2_k8s_box" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge_apps_db1" style="endArrow=classic;html=1;dashed=1" parent="1" source="r1_core" target="r1_pg" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge_pg_obj" style="endArrow=classic;html=1;dashed=1" parent="1" source="r1_pg" target="r1_obj" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge_repl" value="Репликация БД&#10;(async между регионами)" style="endArrow=block;html=1;fontSize=9;strokeColor=#b85450;strokeWidth=2;entryX=0;entryY=1;entryDx=0;entryDy=-10;entryPerimeter=0;" parent="1" source="r1_pg" target="r2_pg" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1010" y="505" as="sourcePoint"/>
+                        <mxPoint x="1280" y="410" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="1020" y="630"/>
+                            <mxPoint x="1020" y="450"/>
+                            <mxPoint x="1160" y="450"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="shard" value="Шардирование БД: не используется (≈50 ГБ, связанные доменные данные). Достаточно HA в регионе + cross-region replica + вертикальное масштабирование / read replicas. При росте — пересмотр (Citus / разделение bounded context)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;spacingLeft=6" parent="1" vertex="1">
+                    <mxGeometry x="40" y="720" width="720" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="scale" value="Масштабирование: преимущественно горизонтальное (поды, HPA, несколько AZ и регионов). Вертикальное — для БД и пиковых узких мест. Доп. «зоны»: периметр (CDN/ALB), приложения (private K8s), данные (private DB), секреты/ключи — разделение security tiers." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;align=left;spacingLeft=6" parent="1" vertex="1">
+                    <mxGeometry x="780" y="720" width="780" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend" value="Сводка health checks: (1) Geo LB → региональный ALB, (2) Ingress → Pod /ready и /live, (3) сервис → зависимости, (4) PostgreSQL: pg_isready + replication lag, (5) CDN origin (если включено)." style="rounded=0;whiteSpace=wrap;html=1;align=left;fontSize=9;fillColor=#f5f5f5;strokeColor=#999999;spacingLeft=6" parent="1" vertex="1">
+                    <mxGeometry x="40" y="800" width="1520" height="45" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

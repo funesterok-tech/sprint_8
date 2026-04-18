@@ -1,0 +1,40 @@
+# GraphQL-схема сервиса client-info (эквивалент OpenAPI 2.0 из задания, basePath /v1).
+#
+# REST → GraphQL:
+#   GET /clients/{id}              → query { client(id: "...") { id name age } }
+#   GET /clients/{id}/documents  → query { client(id: "...") { documents { ... } } }
+#   GET /clients/{id}/relatives  → query { client(id: "...") { relatives { ... } } }
+#
+# Один round-trip: в одном запросе можно запросить любую комбинацию полей клиента,
+# документов и родственников без дублирования типов в контракте.
+
+type Query {
+  "Получить клиента по ID (аналог GET /v1/clients/{id})."
+  client(id: ID!): Client
+}
+
+type Client {
+  id: ID!
+  name: String
+  age: Int
+  "Список документов (аналог GET /v1/clients/{id}/documents)."
+  documents: [Document!]!
+  "Список родственников (аналог GET /v1/clients/{id}/relatives)."
+  relatives: [Relative!]!
+}
+
+type Document {
+  id: ID!
+  "Тип документа (в OpenAPI поле name: type)."
+  type: String
+  number: String
+  issueDate: String
+  expiryDate: String
+}
+
+type Relative {
+  id: ID!
+  relationType: String
+  name: String
+  age: Int
+}

@@ -1,0 +1,39 @@
+﻿Доказательство: число реплик Deployment выросло с 1 до 2 при росте потребления памяти (HPA по memory, цель 80%).
+Воспроизведение: minikube addons enable metrics-server; сборка образа из result/task2: minikube image build -t insuretech-scaling-app:latest -f Dockerfile .; kubectl apply -f deployment.yaml -f service.yaml -f hpa.yaml; нагрузка — pod с curl (~2500 запросов к сервису на :8080/).
+Примечание: в тексте задания упоминаются «реплики базы данных» — фактически масштабируются реплики подов приложения (см. событие SuccessfulRescale ниже).
+
+---
+Name:                                                     insuretech-scaling-app
+Namespace:                                                default
+Labels:                                                   <none>
+Annotations:                                              <none>
+CreationTimestamp:                                        Sat, 18 Apr 2026 06:51:12 +0200
+Reference:                                                Deployment/insuretech-scaling-app
+Metrics:                                                  ( current / target )
+  resource memory on pods  (as a percentage of request):  89% (27640Ki) / 80%
+Min replicas:                                             1
+Max replicas:                                             10
+Deployment pods:                                          2 current / 2 desired
+Conditions:
+  Type            Status  Reason              Message
+  ----            ------  ------              -------
+  AbleToScale     True    ReadyForNewScale    recommended size matches current size
+  ScalingActive   True    ValidMetricFound    the HPA was able to successfully calculate a replica count from memory resource utilization (percentage of request)
+  ScalingLimited  False   DesiredWithinRange  the desired count is within the acceptable range
+Events:
+  Type     Reason                        Age                    From                       Message
+  ----     ------                        ----                   ----                       -------
+  Warning  FailedGetResourceMetric       8m14s (x2 over 8m29s)  horizontal-pod-autoscaler  failed to get memory utilization: unable to get metrics for resource memory: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  8m14s (x2 over 8m29s)  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get memory resource metric value: failed to get memory utilization: unable to get metrics for resource memory: no metrics returned from resource metrics API
+  Normal   SuccessfulRescale             59s                    horizontal-pod-autoscaler  New size: 2; reason: memory resource utilization (percentage of request) above target
+NAME                                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/insuretech-scaling-app   2/2     2            2           8m45s
+
+NAME                                          READY   STATUS    RESTARTS   AGE
+pod/insuretech-scaling-app-5998b989d9-88fwp   1/1     Running   0          60s
+pod/insuretech-scaling-app-5998b989d9-jwv7m   1/1     Running   0          8m45s
+
+NAME                             TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)          AGE
+service/insuretech-scaling-app   NodePort   10.100.43.16   <none>        8080:30454/TCP   8m45s
+NAME                     REFERENCE                           TARGETS           MINPODS   MAXPODS   REPLICAS   AGE
+insuretech-scaling-app   Deployment/insuretech-scaling-app   memory: 89%/80%   1         10        2          8m45s
